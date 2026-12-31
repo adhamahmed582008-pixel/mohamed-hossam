@@ -193,7 +193,7 @@
 
   /* ---------- magazine pages enlarge where they sit ---------- */
   (function () {
-    var pages = Array.prototype.slice.call(document.querySelectorAll('.press-page img, .press-cover img'));
+    var pages = Array.prototype.slice.call(document.querySelectorAll('.press-page img, .press-cover img, .cred-doc img'));
     if (!pages.length) return;
 
     var ov = document.createElement('div');
