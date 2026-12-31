@@ -35,7 +35,7 @@
   /* ---------- portrait: the pointer lets the second photo through ---------- */
   var portrait = document.getElementById('portrait');
   var canvas = document.getElementById('trail');
-  var alt = document.getElementById('plain');
+  var alt = document.getElementById('writing');
   if (portrait && canvas && alt && canvas.getContext && !reduce) {
     var ctx = canvas.getContext('2d');
     var mask = document.createElement('canvas');
@@ -96,16 +96,13 @@
       mctx.globalCompositeOperation = 'source-over';
 
       ctx.clearRect(0, 0, w, h);
-      if ('filter' in ctx) ctx.filter = 'brightness(1.18) contrast(1.05) saturate(1.06)';
+      
       fit(ctx, img, w, h);
       if ('filter' in ctx) ctx.filter = 'none';
       ctx.globalCompositeOperation = 'destination-in';
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.drawImage(mask, 0, 0);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.globalCompositeOperation = 'source-atop';
-      ctx.fillStyle = 'rgba(244, 240, 232, 0.1)';
-      ctx.fillRect(0, 0, w, h);
       ctx.globalCompositeOperation = 'source-over';
 
       var kept = [];

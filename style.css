@@ -60,8 +60,7 @@ body {
   height: 100%;
   object-fit: cover;
   object-position: 50% 42%;
-  filter: blur(3px) saturate(0.9) brightness(0.88);
-  transform: scale(1.06);
+  filter: none;
 }
 
 .scrim {
@@ -69,8 +68,8 @@ body {
   inset: 0;
   z-index: 0;
   background:
-    radial-gradient(120% 70% at 18% 0%, rgba(20, 16, 14, 0.2), rgba(20, 16, 14, 0.58) 68%),
-    linear-gradient(180deg, rgba(20, 16, 14, 0.3) 0%, rgba(20, 16, 14, 0.56) 45%, rgba(20, 16, 14, 0.64) 100%);
+    radial-gradient(120% 70% at 18% 0%, rgba(20, 16, 14, 0.44), rgba(20, 16, 14, 0.66) 68%),
+    linear-gradient(180deg, rgba(20, 16, 14, 0.54) 0%, rgba(20, 16, 14, 0.66) 45%, rgba(20, 16, 14, 0.72) 100%);
 }
 
 .page { position: relative; z-index: 1; }
@@ -120,18 +119,10 @@ body {
 .lockup {
   display: inline-flex;
   align-items: center;
-  gap: 11px;
   opacity: 0;
   transition: opacity 0.6s ease 0.05s;
 }
 body.is-live .lockup { opacity: 1; }
-.lockup-name {
-  font-family: "Instrument Serif", Georgia, serif;
-  font-size: 15px;
-  line-height: 1;
-  letter-spacing: 0.01em;
-  color: rgba(244, 240, 232, 0.92);
-}
 .mark {
   display: inline-flex;
   align-items: center;
