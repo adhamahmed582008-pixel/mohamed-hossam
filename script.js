@@ -230,7 +230,7 @@
 
     function open(src) {
       opener = src;
-      oimg.src = src.currentSrc || src.src;
+      oimg.src = src.getAttribute('data-full') || src.currentSrc || src.src;
       oimg.alt = src.alt || '';
       li = 0;
       ov.classList.add('is-open');
