@@ -1,47 +1,57 @@
 (function () {
   var doc = document.documentElement;
+  var body = document.body;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   doc.classList.add('js');
 
-  /* ---------- monogram: the pen draws it ---------- */
-  var hero = document.querySelector('.hero');
-  if (hero && !reduce) {
-    requestAnimationFrame(function () { hero.classList.add('is-live'); });
+  /* ---------- loading screen: the mark writes itself, then it clears ---------- */
+  var intro = document.getElementById('intro');
+  var clearIntro = function () {
+    var el = intro;
+    intro = null;
+    if (!el) return;
+    body.classList.add('is-live');
+    el.classList.add('is-clearing');
+    window.setTimeout(function () {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    }, 900);
+  };
+
+  if (!intro || reduce) {
+    if (intro && intro.parentNode) intro.parentNode.removeChild(intro);
+    intro = null;
+    body.classList.add('is-live');
+  } else {
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        if (intro) intro.classList.add('is-drawing');
+      });
+    });
+    window.setTimeout(clearIntro, 1650);
+    /* if anything stalls, the site still arrives */
+    window.setTimeout(function () { body.classList.add('is-live'); }, 4000);
   }
 
-  /* ---------- portrait: the writing photo holds, then fades ---------- */
-  var writing = document.getElementById('writing');
-  var INTRO_HOLD = 3200;
-  if (writing) {
-    if (reduce) {
-      writing.classList.add('is-out');
-    } else {
-      window.setTimeout(function () { writing.classList.add('is-out'); }, INTRO_HOLD);
-    }
-  }
-
-  /* ---------- portrait: the pointer paints the writing photo back ---------- */
+  /* ---------- portrait: the pointer lets the second photo through ---------- */
   var portrait = document.getElementById('portrait');
   var canvas = document.getElementById('trail');
-  if (portrait && canvas && writing && !reduce && canvas.getContext) {
+  var alt = document.getElementById('plain');
+  if (portrait && canvas && alt && canvas.getContext && !reduce) {
     var ctx = canvas.getContext('2d');
     var mask = document.createElement('canvas');
     var mctx = mask.getContext('2d');
     var img = new Image();
     var ready = false;
     img.onload = function () { ready = true; };
-    img.src = writing.getAttribute('src');
+    img.src = alt.getAttribute('src');
 
     var TRAIL_LIFE = 1200;
     var BRUSH = 82;
-    var SETTLE_AFTER = 3;
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var pts = [];
     var last = null;
     var raf = 0;
     var live = false;
-    var enters = 0;
-    var settled = false;
 
     var size = function () {
       var r = canvas.getBoundingClientRect();
@@ -54,11 +64,12 @@
       return r;
     };
 
-    var cover = function (c, i, w, h) {
-      var s = Math.max(w / i.naturalWidth, h / i.naturalHeight);
+    /* the photo sits in its box the same way object-fit: contain, bottom aligned */
+    var fit = function (c, i, w, h) {
+      var s = Math.min(w / i.naturalWidth, h / i.naturalHeight);
       var iw = i.naturalWidth * s;
       var ih = i.naturalHeight * s;
-      c.drawImage(i, (w - iw) / 2, (h - ih) / 2, iw, ih);
+      c.drawImage(i, (w - iw) / 2, h - ih, iw, ih);
     };
 
     var frame = function (now) {
@@ -86,7 +97,7 @@
 
       ctx.clearRect(0, 0, w, h);
       if ('filter' in ctx) ctx.filter = 'brightness(1.18) contrast(1.05) saturate(1.06)';
-      cover(ctx, img, w, h);
+      fit(ctx, img, w, h);
       if ('filter' in ctx) ctx.filter = 'none';
       ctx.globalCompositeOperation = 'destination-in';
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -124,18 +135,10 @@
       last = { x: x, y: y };
     };
 
-    canvas.addEventListener('pointerenter', function () {
-      if (settled) return;
-      enters += 1;
-      if (enters >= SETTLE_AFTER) {
-        settled = true;
-        last = null;
-        pts = [];
-      }
-    });
+    canvas.addEventListener('pointerenter', function () { last = null; });
 
     canvas.addEventListener('pointermove', function (e) {
-      if (settled || !ready) return;
+      if (!ready) return;
       var r = canvas.getBoundingClientRect();
       push(e.clientX - r.left, e.clientY - r.top, performance.now());
       if (!live) {
@@ -157,7 +160,7 @@
   /* ---------- sections arrive as they are reached ---------- */
   var items = Array.prototype.slice.call(document.querySelectorAll('.rv'));
   if (items.length && !reduce && 'IntersectionObserver' in window) {
-    var groups = document.querySelectorAll('.hero-copy, .group');
+    var groups = document.querySelectorAll('.group');
     for (var g = 0; g < groups.length; g++) {
       var inGroup = groups[g].querySelectorAll('.rv');
       for (var k = 0; k < inGroup.length; k++) inGroup[k].setAttribute('data-rv', k);
@@ -180,7 +183,7 @@
 
     for (var n = 0; n < items.length; n++) io.observe(items[n]);
 
-    // If anything on screen never gets its callback, it still shows up.
+    /* If anything on screen never gets its callback, it still shows up. */
     window.setTimeout(function () {
       for (var m = 0; m < items.length; m++) {
         var el = items[m];

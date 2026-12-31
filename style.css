@@ -75,6 +75,78 @@ body {
 
 .page { position: relative; z-index: 1; }
 
+/* ---------- loading screen ---------- */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper);
+  transition: opacity 0.7s ease;
+}
+.intro.is-clearing { opacity: 0; pointer-events: none; }
+.intro-mark {
+  display: block;
+  width: clamp(130px, 27vw, 215px);
+  height: auto;
+  color: var(--ink);
+}
+.intro.is-drawing .mono-m { animation: draw 0.5s cubic-bezier(0.4, 0, 0.3, 1) 0.05s backwards; }
+.intro.is-drawing .mono-s1 { animation: draw 0.26s cubic-bezier(0.4, 0, 0.3, 1) 0.42s backwards; }
+.intro.is-drawing .mono-s2 { animation: draw 0.22s cubic-bezier(0.4, 0, 0.3, 1) 0.55s backwards; }
+.intro.is-drawing .mono-pen { animation: fade-in 0.22s ease-out 0.62s backwards; }
+.intro.is-drawing .mono-cuts { animation: fade-in 0.2s ease-out 0.72s backwards; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.mono-m, .mono-s1, .mono-s2 { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.mono-pen, .mono-cuts { opacity: 1; }
+
+/* ---------- the mark, kept at the top of the page ---------- */
+.topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  padding: 20px 24px;
+}
+@media (min-width: 900px) {
+  .topbar { padding: 26px 56px; }
+}
+.lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  opacity: 0;
+  transition: opacity 0.6s ease 0.05s;
+}
+body.is-live .lockup { opacity: 1; }
+.lockup-name {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: rgba(244, 240, 232, 0.92);
+}
+.mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.mono { display: block; width: 32px; height: auto; }
+@media (min-width: 900px) {
+  .mark { padding: 7px; }
+  .mono { width: 36px; }
+}
+
 /* ---------- hero ---------- */
 .hero {
   display: grid;
@@ -83,51 +155,31 @@ body {
   margin: 0 auto;
 }
 @media (min-width: 900px) {
-  .hero { grid-template-columns: 1fr clamp(300px, 34vw, 440px); min-height: min(94vh, 880px); }
+  .hero { grid-template-columns: 1fr clamp(320px, 40vw, 520px); min-height: min(94vh, 880px); }
 }
 
 .hero-copy {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  min-height: 62vh;
-  padding: 56px 24px 40px;
+  min-height: 58vh;
+  padding: 84px 24px 40px;
 }
 @media (min-width: 900px) {
-  .hero-copy { padding: 64px 56px 64px; }
+  .hero-copy { padding: 104px 56px 76px; }
 }
 
-.mark {
-  display: inline-flex;
-  align-self: flex-start;
-  width: max-content;
-  align-items: center;
-  justify-content: center;
-  padding: 7px;
-  border-radius: 4px;
-  background: var(--paper);
-  color: var(--ink);
+.js .seq {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.75s ease, transform 0.75s cubic-bezier(0.2, 0.6, 0.3, 1);
 }
-@media (min-width: 900px) {
-  .mark { padding: 9px; }
-}
-.mono { display: block; width: 42px; height: auto; }
-@media (min-width: 900px) {
-  .mono { width: 52px; }
-}
-.mono-m, .mono-s1, .mono-s2 { stroke-dasharray: 1; stroke-dashoffset: 0; }
-.mono-pen, .mono-cuts { opacity: 1; }
-
-.is-live .mono-m { animation: draw 0.5s cubic-bezier(0.4, 0, 0.3, 1) 0.05s backwards; }
-.is-live .mono-s1 { animation: draw 0.26s cubic-bezier(0.4, 0, 0.3, 1) 0.42s backwards; }
-.is-live .mono-s2 { animation: draw 0.22s cubic-bezier(0.4, 0, 0.3, 1) 0.55s backwards; }
-.is-live .mono-pen { animation: fade-in 0.22s ease-out 0.62s backwards; }
-.is-live .mono-cuts { animation: fade-in 0.2s ease-out 0.72s backwards; }
-@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+body.is-live .seq-name { opacity: 1; transform: none; transition-delay: 0.16s; }
+body.is-live .seq-kicker { opacity: 1; transform: none; transition-delay: 0.44s; }
+body.is-live .seq-portrait { opacity: 1; transform: none; transition-delay: 0.26s; }
 
 .name {
-  margin: 22px 0 16px;
+  margin: 0 0 16px;
   font-family: "Instrument Serif", Georgia, serif;
   font-weight: 400;
   font-size: clamp(46px, 8vw, 86px);
@@ -148,45 +200,46 @@ body {
 }
 .dot { width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: 0.7; }
 
-/* ---------- portrait ---------- */
+/* ---------- portrait: cut out, standing in the page ---------- */
 .portrait {
   position: relative;
   aspect-ratio: 2 / 3;
   overflow: hidden;
-  background: var(--ink);
+  -webkit-mask-image:
+    linear-gradient(180deg, #000 0%, #000 88%, rgba(0, 0, 0, 0) 100%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, #000 7%, #000 93%, rgba(0, 0, 0, 0) 100%);
+  mask-image:
+    linear-gradient(180deg, #000 0%, #000 88%, rgba(0, 0, 0, 0) 100%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, #000 7%, #000 93%, rgba(0, 0, 0, 0) 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
 }
 @media (min-width: 900px) {
-  .portrait { aspect-ratio: auto; min-height: 100%; }
+  .portrait { align-self: end; }
 }
 @media (max-width: 899px) {
-  .portrait {
-    background: transparent;
-    -webkit-mask-image: linear-gradient(180deg, #000 86%, rgba(0,0,0,0) 100%);
-    mask-image: linear-gradient(180deg, #000 86%, rgba(0,0,0,0) 100%);
-  }
+  .hero { min-height: 100svh; grid-template-rows: 1fr auto; }
+  .hero-copy { min-height: 0; padding: 96px 24px 14px; }
+  .portrait { aspect-ratio: auto; height: min(52svh, 470px); }
 }
 
-.portrait-plain,
-.portrait-writing {
+.portrait-base,
+.portrait-alt {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: 50% 50%;
+  object-fit: contain;
+  object-position: 50% 100%;
 }
-
-.portrait-writing {
-  opacity: 1;
-  transition: opacity 1.6s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.portrait-writing.is-out { opacity: 0; }
+.portrait-alt { opacity: 0; }
 
 .portrait-trail {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  z-index: 2;
   touch-action: pan-y;
 }
 
@@ -323,12 +376,13 @@ a:focus-visible,
 button:focus-visible { outline: 2px solid var(--sage); outline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .is-live .mono-m,
-  .is-live .mono-s1,
-  .is-live .mono-s2,
-  .is-live .mono-pen,
-  .is-live .mono-cuts { animation: none; }
-  .portrait-writing { transition: none; }
+  .intro.is-drawing .mono-m,
+  .intro.is-drawing .mono-s1,
+  .intro.is-drawing .mono-s2,
+  .intro.is-drawing .mono-pen,
+  .intro.is-drawing .mono-cuts { animation: none; }
+  .js .seq { opacity: 1; transform: none; transition: none; }
+  .lockup { opacity: 1; transition: none; }
 }
 
 /* ---------- sections arrive as they are reached ---------- */

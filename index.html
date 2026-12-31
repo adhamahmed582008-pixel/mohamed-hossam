@@ -18,12 +18,8 @@
 <div class="bg" aria-hidden="true"><img src="bookshelf.jpg" alt="" /></div>
 <div class="scrim" aria-hidden="true"></div>
 
-<div class="page">
-
-  <section class="hero">
-    <div class="hero-copy">
-      <span class="mark rv">
-        <svg class="mono" viewBox="10.44 35 172.12 123" role="img" aria-label="MH monogram">
+<div class="intro" id="intro" aria-hidden="true">
+  <svg class="intro-mark" viewBox="10.44 35 172.12 123" role="img" aria-label="MH monogram">
           <path class="mono-m" pathLength="1" d="M17.44,146.0 L39.55,42.0 L44.67,112.0 L79.55,42.0 L57.44,146.0" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
           <line class="mono-s1" pathLength="1" x1="123.56" y1="42" x2="101.44" y2="146" stroke="currentColor" stroke-width="14" stroke-linecap="round"/>
           <line class="mono-s2" pathLength="1" x1="112.49" y1="94" x2="164.5" y2="94" stroke="currentColor" stroke-width="14" stroke-linecap="round"/>
@@ -37,14 +33,39 @@
             <circle cx="157.91" cy="125" r="3.4" fill="var(--paper)"/>
           </g>
         </svg>
-      </span>
-      <h1 class="name rv">Mohamed<br />Hossam</h1>
-      <p class="kicker rv"><span>English-Arabic translation</span><span class="dot" aria-hidden="true"></span><span>Al-Mansourah, Egypt</span></p>
+</div>
+
+<div class="page">
+
+  <header class="topbar">
+    <span class="lockup">
+      <span class="mark"><svg class="mono" viewBox="10.44 35 172.12 123" role="img" aria-label="MH monogram">
+          <path class="mono-m" pathLength="1" d="M17.44,146.0 L39.55,42.0 L44.67,112.0 L79.55,42.0 L57.44,146.0" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+          <line class="mono-s1" pathLength="1" x1="123.56" y1="42" x2="101.44" y2="146" stroke="currentColor" stroke-width="14" stroke-linecap="round"/>
+          <line class="mono-s2" pathLength="1" x1="112.49" y1="94" x2="164.5" y2="94" stroke="currentColor" stroke-width="14" stroke-linecap="round"/>
+          <g class="mono-pen">
+            <path d="M168.56,42 L182.56,42 L165.97,120 L151.97,120 Z" fill="currentColor"/>
+            <path d="M146.94,120 L171.01,120 L150.89,158 Z" fill="currentColor"/>
+          </g>
+          <g class="mono-cuts">
+            <line x1="164.72" y1="60" x2="178.72" y2="60" stroke="var(--paper)" stroke-width="3.6" stroke-linecap="butt"/>
+            <line x1="157.69" y1="126" x2="152.59" y2="150" stroke="var(--paper)" stroke-width="3" stroke-linecap="butt"/>
+            <circle cx="157.91" cy="125" r="3.4" fill="var(--paper)"/>
+          </g>
+        </svg></span>
+      <span class="lockup-name">Mohamed Hossam</span>
+    </span>
+  </header>
+
+  <section class="hero">
+    <div class="hero-copy">
+      <h1 class="name seq seq-name">Mohamed<br />Hossam</h1>
+      <p class="kicker seq seq-kicker"><span>English-Arabic translation</span><span class="dot" aria-hidden="true"></span><span>Al-Mansourah, Egypt</span></p>
     </div>
 
-    <div class="portrait" id="portrait">
-      <img class="portrait-plain" src="portrait-plain.jpg" alt="Mohamed Hossam" />
-      <img class="portrait-writing" id="writing" src="portrait-writing.jpg" alt="" aria-hidden="true" />
+    <div class="portrait seq seq-portrait" id="portrait">
+      <img class="portrait-base" id="writing" src="portrait-writing.webp" alt="Mohamed Hossam writing in a book" />
+      <img class="portrait-alt" id="plain" src="portrait-plain.webp" alt="" aria-hidden="true" />
       <canvas class="portrait-trail" id="trail" aria-hidden="true"></canvas>
     </div>
   </section>
