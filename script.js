@@ -1,0 +1,193 @@
+(function () {
+  var doc = document.documentElement;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  doc.classList.add('js');
+
+  /* ---------- monogram: the pen draws it ---------- */
+  var hero = document.querySelector('.hero');
+  if (hero && !reduce) {
+    requestAnimationFrame(function () { hero.classList.add('is-live'); });
+  }
+
+  /* ---------- portrait: the writing photo holds, then fades ---------- */
+  var writing = document.getElementById('writing');
+  var INTRO_HOLD = 3200;
+  if (writing) {
+    if (reduce) {
+      writing.classList.add('is-out');
+    } else {
+      window.setTimeout(function () { writing.classList.add('is-out'); }, INTRO_HOLD);
+    }
+  }
+
+  /* ---------- portrait: the pointer paints the writing photo back ---------- */
+  var portrait = document.getElementById('portrait');
+  var canvas = document.getElementById('trail');
+  if (portrait && canvas && writing && !reduce && canvas.getContext) {
+    var ctx = canvas.getContext('2d');
+    var mask = document.createElement('canvas');
+    var mctx = mask.getContext('2d');
+    var img = new Image();
+    var ready = false;
+    img.onload = function () { ready = true; };
+    img.src = writing.getAttribute('src');
+
+    var TRAIL_LIFE = 1200;
+    var BRUSH = 82;
+    var SETTLE_AFTER = 3;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var pts = [];
+    var last = null;
+    var raf = 0;
+    var live = false;
+    var enters = 0;
+    var settled = false;
+
+    var size = function () {
+      var r = canvas.getBoundingClientRect();
+      var w = Math.max(1, Math.round(r.width * dpr));
+      var h = Math.max(1, Math.round(r.height * dpr));
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      if (mask.width !== w || mask.height !== h) { mask.width = w; mask.height = h; }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return r;
+    };
+
+    var cover = function (c, i, w, h) {
+      var s = Math.max(w / i.naturalWidth, h / i.naturalHeight);
+      var iw = i.naturalWidth * s;
+      var ih = i.naturalHeight * s;
+      c.drawImage(i, (w - iw) / 2, (h - ih) / 2, iw, ih);
+    };
+
+    var frame = function (now) {
+      var r = size();
+      var w = r.width;
+      var h = r.height;
+      mctx.clearRect(0, 0, w, h);
+      mctx.globalCompositeOperation = 'lighter';
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i];
+        var age = (now - p.t) / TRAIL_LIFE;
+        if (age >= 1) continue;
+        var a = Math.pow(1 - age, 1.5);
+        var g = mctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, BRUSH);
+        g.addColorStop(0, 'rgba(255,255,255,' + a + ')');
+        g.addColorStop(0.42, 'rgba(255,255,255,' + (a * 0.98) + ')');
+        g.addColorStop(0.78, 'rgba(255,255,255,' + (a * 0.55) + ')');
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        mctx.fillStyle = g;
+        mctx.beginPath();
+        mctx.arc(p.x, p.y, BRUSH, 0, Math.PI * 2);
+        mctx.fill();
+      }
+      mctx.globalCompositeOperation = 'source-over';
+
+      ctx.clearRect(0, 0, w, h);
+      if ('filter' in ctx) ctx.filter = 'brightness(1.18) contrast(1.05) saturate(1.06)';
+      cover(ctx, img, w, h);
+      if ('filter' in ctx) ctx.filter = 'none';
+      ctx.globalCompositeOperation = 'destination-in';
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(mask, 0, 0);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.globalCompositeOperation = 'source-atop';
+      ctx.fillStyle = 'rgba(244, 240, 232, 0.1)';
+      ctx.fillRect(0, 0, w, h);
+      ctx.globalCompositeOperation = 'source-over';
+
+      var kept = [];
+      for (var j = 0; j < pts.length; j++) {
+        if (now - pts[j].t < TRAIL_LIFE) kept.push(pts[j]);
+      }
+      pts = kept;
+      if (pts.length) {
+        raf = requestAnimationFrame(frame);
+      } else {
+        live = false;
+        ctx.clearRect(0, 0, w, h);
+      }
+    };
+
+    var push = function (x, y, now) {
+      if (last) {
+        var dx = x - last.x;
+        var dy = y - last.y;
+        var steps = Math.max(1, Math.round(Math.sqrt(dx * dx + dy * dy) / 14));
+        for (var i = 1; i <= steps; i++) {
+          pts.push({ x: last.x + (dx * i) / steps, y: last.y + (dy * i) / steps, t: now });
+        }
+      } else {
+        pts.push({ x: x, y: y, t: now });
+      }
+      last = { x: x, y: y };
+    };
+
+    canvas.addEventListener('pointerenter', function () {
+      if (settled) return;
+      enters += 1;
+      if (enters >= SETTLE_AFTER) {
+        settled = true;
+        last = null;
+        pts = [];
+      }
+    });
+
+    canvas.addEventListener('pointermove', function (e) {
+      if (settled || !ready) return;
+      var r = canvas.getBoundingClientRect();
+      push(e.clientX - r.left, e.clientY - r.top, performance.now());
+      if (!live) {
+        live = true;
+        raf = requestAnimationFrame(frame);
+      }
+    });
+
+    canvas.addEventListener('pointerleave', function () { last = null; });
+
+    window.addEventListener('resize', function () {
+      if (!live) {
+        cancelAnimationFrame(raf);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    });
+  }
+
+  /* ---------- sections arrive as they are reached ---------- */
+  var items = Array.prototype.slice.call(document.querySelectorAll('.rv'));
+  if (items.length && !reduce && 'IntersectionObserver' in window) {
+    var groups = document.querySelectorAll('.hero-copy, .group');
+    for (var g = 0; g < groups.length; g++) {
+      var inGroup = groups[g].querySelectorAll('.rv');
+      for (var k = 0; k < inGroup.length; k++) inGroup[k].setAttribute('data-rv', k);
+    }
+
+    doc.classList.add('reveal-ready');
+
+    var show = function (el) {
+      var step = Math.min(Number(el.getAttribute('data-rv')) || 0, 4);
+      window.setTimeout(function () { el.classList.add('is-in'); }, step * 80);
+    };
+
+    var io = new IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i++) {
+        if (!entries[i].isIntersecting) continue;
+        show(entries[i].target);
+        io.unobserve(entries[i].target);
+      }
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.1 });
+
+    for (var n = 0; n < items.length; n++) io.observe(items[n]);
+
+    // If anything on screen never gets its callback, it still shows up.
+    window.setTimeout(function () {
+      for (var m = 0; m < items.length; m++) {
+        var el = items[m];
+        if (el.classList.contains('is-in')) continue;
+        var r = el.getBoundingClientRect();
+        if (r.top < window.innerHeight && r.bottom > 0) el.classList.add('is-in');
+      }
+    }, 1500);
+  }
+})();
