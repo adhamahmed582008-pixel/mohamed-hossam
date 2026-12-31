@@ -286,6 +286,7 @@ main {
   height: auto;
   border-radius: 2px;
   background: #fff;
+  color: #14110f;
   box-shadow: 0 22px 44px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(244, 240, 232, 0.09);
 }
 .press figcaption {
@@ -368,6 +369,13 @@ main {
   .press-poems li { direction: rtl; }
 }
 
+
+.bg img {
+  color: rgba(244, 240, 232, 0.55);
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 12px 14px;
+}
 
 /* magazine pages enlarge where they sit */
 .press img { cursor: zoom-in; }
