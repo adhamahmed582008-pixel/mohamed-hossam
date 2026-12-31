@@ -353,11 +353,19 @@ main {
 }
 @media (max-width: 760px) {
   .press { grid-template-columns: 1fr; gap: 26px; }
-  .press-page { order: 2; }
-  .press-side { order: 1; gap: 18px; }
-  .press-cover { max-width: 190px; }
+  .press-page { order: 1; }
+  .press-side { order: 2; gap: 24px; }
+  .press-cover {
+    width: 200px;
+    max-width: 200px;
+    margin: 0 auto;
+    justify-self: center;
+  }
+  .press-cover figcaption { text-align: center; }
   .press-name { font-size: 23px; }
   .press-ar { font-size: 21px; }
+  .press-meta { text-align: right; }
+  .press-poems li { direction: rtl; }
 }
 
 
