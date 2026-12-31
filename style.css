@@ -271,32 +271,94 @@ main {
 }
 
 /* magazine plate */
-.plate {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-width: 430px;
-  margin: 26px 0;
-  padding: 26px 22px 24px;
-  border: 1px solid var(--rule);
-  border-radius: 4px;
-  background: rgba(244, 240, 232, 0.05);
+/* magazine feature */
+.press {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 34px;
+  align-items: start;
+  margin: 30px 0 6px;
 }
-.plate-kicker {
+.press figure { margin: 0; }
+.press img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(244, 240, 232, 0.09);
+}
+.press figcaption {
+  margin-top: 10px;
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(244, 240, 232, 0.5);
+}
+.press-side { display: grid; gap: 20px; }
+.press-cover { max-width: 260px; }
+.press-meta {
+  border-top: 1px solid var(--rule);
+  padding-top: 16px;
+}
+.press-name {
+  margin: 0 0 4px;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 26px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--paper);
+}
+.press-issue {
+  margin: 0 0 18px;
   font-size: 11px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgba(244, 240, 232, 0.6);
+  color: rgba(244, 240, 232, 0.58);
 }
-.plate-issue {
-  font-family: "Instrument Serif", Georgia, serif;
-  font-size: 30px;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+.press-ar {
+  margin: 0 0 4px;
+  font-size: 23px;
+  line-height: 1.7;
   color: var(--sage);
 }
-.plate-hair { height: 1px; background: var(--rule); margin: 6px 0 4px; }
-.plate-note { font-size: 14.5px; line-height: 1.5; color: rgba(244, 240, 232, 0.75); }
+.press-by {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: rgba(244, 240, 232, 0.78);
+}
+.press-poems {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid var(--rule);
+  padding-top: 14px;
+}
+.press-poems li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 15px;
+  color: rgba(244, 240, 232, 0.9);
+}
+.press-poems .ar { font-size: 17px; }
+.press-poems .en {
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(244, 240, 232, 0.5);
+}
+@media (max-width: 760px) {
+  .press { grid-template-columns: 1fr; gap: 26px; }
+  .press-page { order: 2; }
+  .press-side { order: 1; gap: 18px; }
+  .press-cover { max-width: 190px; }
+  .press-name { font-size: 23px; }
+  .press-ar { font-size: 21px; }
+}
 
 /* facts */
 .facts { margin: 26px 0 8px; border-top: 1px solid var(--rule); }
