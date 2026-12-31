@@ -360,6 +360,64 @@ main {
   .press-ar { font-size: 21px; }
 }
 
+
+/* magazine pages enlarge where they sit */
+.press img { cursor: zoom-in; }
+.press img:focus-visible { outline: 2px solid var(--sage); outline-offset: 4px; }
+body.is-zooming { overflow: hidden; }
+.zoomer {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: none;
+  background: rgba(10, 9, 11, 0.96);
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.zoomer.is-open { display: block; }
+.zoomer-img {
+  display: block;
+  margin: 0 auto;
+  width: 100%;
+  height: auto;
+  background: #fff;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  transform-origin: 0 0;
+}
+.zoomer-close {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 92;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(244, 240, 232, 0.3);
+  background: rgba(20, 19, 22, 0.86);
+  color: var(--paper);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+.zoomer-zoom {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 92;
+  padding: 12px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 240, 232, 0.3);
+  background: rgba(20, 19, 22, 0.86);
+  color: var(--paper);
+  font: inherit;
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
 /* facts */
 .facts { margin: 26px 0 8px; border-top: 1px solid var(--rule); }
 .facts > div {
