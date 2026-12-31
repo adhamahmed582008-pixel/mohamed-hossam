@@ -99,27 +99,30 @@ body {
 
 .mark {
   display: inline-flex;
+  align-self: flex-start;
+  width: max-content;
   align-items: center;
   justify-content: center;
-  width: 56px;
-  height: 56px;
-  padding: 8px;
+  padding: 7px;
   border-radius: 4px;
   background: var(--paper);
   color: var(--ink);
 }
 @media (min-width: 900px) {
-  .mark { width: 68px; height: 68px; padding: 10px; }
+  .mark { padding: 9px; }
 }
-.mono { display: block; width: 100%; height: 100%; }
+.mono { display: block; width: 42px; height: auto; }
+@media (min-width: 900px) {
+  .mono { width: 52px; }
+}
 .mono-m, .mono-s1, .mono-s2 { stroke-dasharray: 1; stroke-dashoffset: 0; }
 .mono-pen, .mono-cuts { opacity: 1; }
 
-.is-live .mono-m { animation: draw 0.85s cubic-bezier(0.4, 0, 0.3, 1) 0.1s backwards; }
-.is-live .mono-s1 { animation: draw 0.38s cubic-bezier(0.4, 0, 0.3, 1) 0.9s backwards; }
-.is-live .mono-s2 { animation: draw 0.3s cubic-bezier(0.4, 0, 0.3, 1) 1.24s backwards; }
-.is-live .mono-pen { animation: fade-in 0.3s ease-out 1.46s backwards; }
-.is-live .mono-cuts { animation: fade-in 0.26s ease-out 1.7s backwards; }
+.is-live .mono-m { animation: draw 0.5s cubic-bezier(0.4, 0, 0.3, 1) 0.05s backwards; }
+.is-live .mono-s1 { animation: draw 0.26s cubic-bezier(0.4, 0, 0.3, 1) 0.42s backwards; }
+.is-live .mono-s2 { animation: draw 0.22s cubic-bezier(0.4, 0, 0.3, 1) 0.55s backwards; }
+.is-live .mono-pen { animation: fade-in 0.22s ease-out 0.62s backwards; }
+.is-live .mono-cuts { animation: fade-in 0.2s ease-out 0.72s backwards; }
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 
