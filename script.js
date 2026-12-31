@@ -190,4 +190,97 @@
       }
     }, 1500);
   }
+
+  /* ---------- magazine pages enlarge where they sit ---------- */
+  (function () {
+    var pages = Array.prototype.slice.call(document.querySelectorAll('.press-page img, .press-cover img'));
+    if (!pages.length) return;
+
+    var ov = document.createElement('div');
+    ov.className = 'zoomer';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.setAttribute('aria-label', 'Magazine page, enlarged');
+    ov.innerHTML = '<button class="zoomer-close" type="button" aria-label="Close">&times;</button>' +
+                   '<img class="zoomer-img" alt="" />' +
+                   '<button class="zoomer-zoom" type="button">Zoom &times;2</button>';
+    document.body.appendChild(ov);
+
+    var oimg = ov.querySelector('.zoomer-img');
+    var zoomBtn = ov.querySelector('.zoomer-zoom');
+    var closeBtn = ov.querySelector('.zoomer-close');
+    var levels = [1, 2, 3];
+    var li = 0;
+    var opener = null;
+
+    function fitWidth() { return Math.min(window.innerWidth, 1200); }
+
+    function setSize(level, keep) {
+      var prev = oimg.getBoundingClientRect();
+      var cx = (ov.scrollLeft + ov.clientWidth / 2 - prev.left) / Math.max(1, prev.width);
+      var cy = (ov.scrollTop + ov.clientHeight / 2 - prev.top) / Math.max(1, prev.height);
+      oimg.style.width = Math.round(fitWidth() * levels[level]) + 'px';
+      var r = oimg.getBoundingClientRect();
+      if (keep) {
+        ov.scrollLeft = Math.max(0, r.left + cx * r.width - ov.clientWidth / 2);
+        ov.scrollTop = Math.max(0, r.top + cy * r.height - ov.clientHeight / 2);
+      }
+      zoomBtn.innerHTML = levels[level] === 1 ? 'Zoom &times;2' : levels[level] === 2 ? 'Zoom &times;3' : 'Fit page';
+    }
+
+    function open(src) {
+      opener = src;
+      oimg.src = src.currentSrc || src.src;
+      oimg.alt = src.alt || '';
+      li = 0;
+      ov.classList.add('is-open');
+      body.classList.add('is-zooming');
+      oimg.style.width = Math.round(fitWidth()) + 'px';
+      oimg.style.transition = 'none';
+      oimg.style.transform = 'none';
+      var to = oimg.getBoundingClientRect();
+      var from = src.getBoundingClientRect();
+      var s = Math.max(0.02, from.width / Math.max(1, to.width));
+      oimg.style.transform = 'translate(' + (from.left - to.left) + 'px,' + (from.top - to.top) + 'px) scale(' + s + ')';
+      window.requestAnimationFrame(function () {
+        oimg.style.transition = 'transform 300ms cubic-bezier(.2,.7,.2,1)';
+        oimg.style.transform = 'translate(0,0) scale(1)';
+      });
+      zoomBtn.innerHTML = 'Zoom &times;2';
+      closeBtn.focus();
+    }
+
+    function close() {
+      if (!ov.classList.contains('is-open')) return;
+      ov.classList.remove('is-open');
+      body.classList.remove('is-zooming');
+      oimg.removeAttribute('style');
+      ov.scrollTop = 0;
+      ov.scrollLeft = 0;
+      if (opener && opener.focus) opener.focus();
+    }
+
+    for (var i = 0; i < pages.length; i++) {
+      (function (img) {
+        img.setAttribute('role', 'button');
+        img.setAttribute('tabindex', '0');
+        img.setAttribute('aria-label', (img.alt || 'Magazine page') + ' Tap to enlarge');
+        img.addEventListener('click', function () { open(img); });
+        img.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); open(img); }
+        });
+      })(pages[i]);
+    }
+
+    closeBtn.addEventListener('click', close);
+    ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+    zoomBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      li = (li + 1) % levels.length;
+      setSize(li, true);
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    window.addEventListener('resize', function () { if (ov.classList.contains('is-open')) setSize(li, true); });
+  })();
+
 })();
