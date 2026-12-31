@@ -53,6 +53,26 @@
     var raf = 0;
     var live = false;
 
+    /* the page opens on the plain photo; the writing one takes over for good
+       after a while on the site, or after a few passes of the pointer */
+    var settled = false;
+    var passes = 0;
+    var SETTLE_AFTER_MS = 30000;
+    var SETTLE_AFTER_PASSES = 4;
+    var settle = function () {
+      if (settled) return;
+      settled = true;
+      portrait.classList.remove('is-hover');
+      portrait.classList.add('is-writing');
+      pts = [];
+      if (raf) cancelAnimationFrame(raf);
+      live = false;
+      window.setTimeout(function () {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }, 1200);
+    };
+    window.setTimeout(settle, SETTLE_AFTER_MS);
+
     var size = function () {
       var r = canvas.getBoundingClientRect();
       var w = Math.max(1, Math.round(r.width * dpr));
@@ -85,8 +105,8 @@
         var a = Math.pow(1 - age, 1.5);
         var g = mctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, BRUSH);
         g.addColorStop(0, 'rgba(255,255,255,' + a + ')');
-        g.addColorStop(0.42, 'rgba(255,255,255,' + (a * 0.98) + ')');
-        g.addColorStop(0.78, 'rgba(255,255,255,' + (a * 0.55) + ')');
+        g.addColorStop(0.88, 'rgba(255,255,255,' + a + ')');
+        g.addColorStop(0.97, 'rgba(255,255,255,' + (a * 0.45) + ')');
         g.addColorStop(1, 'rgba(255,255,255,0)');
         mctx.fillStyle = g;
         mctx.beginPath();
@@ -132,9 +152,16 @@
       last = { x: x, y: y };
     };
 
-    canvas.addEventListener('pointerenter', function () { last = null; });
+    canvas.addEventListener('pointerenter', function () {
+      last = null;
+      if (settled) return;
+      portrait.classList.add('is-hover');
+      passes++;
+      if (passes >= SETTLE_AFTER_PASSES) settle();
+    });
 
     canvas.addEventListener('pointermove', function (e) {
+      if (settled) return;
       if (!ready) return;
       var r = canvas.getBoundingClientRect();
       push(e.clientX - r.left, e.clientY - r.top, performance.now());
@@ -144,7 +171,10 @@
       }
     });
 
-    canvas.addEventListener('pointerleave', function () { last = null; });
+    canvas.addEventListener('pointerleave', function () {
+      last = null;
+      if (!settled) portrait.classList.remove('is-hover');
+    });
 
     window.addEventListener('resize', function () {
       if (!live) {
