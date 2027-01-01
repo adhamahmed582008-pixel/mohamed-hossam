@@ -222,8 +222,13 @@ body.is-live .seq-portrait { opacity: 1; transform: none; transition-delay: 0.26
   height: 100%;
   object-fit: contain;
   object-position: 50% 100%;
+  transition: opacity 1.8s ease;
 }
 .portrait-alt { opacity: 0; }
+
+/* half a minute in, the plain photo fades away and the writing photo stays */
+.portrait.is-settled .portrait-base { opacity: 0; }
+.portrait.is-settled .portrait-alt { opacity: 1; }
 
 .portrait-trail {
   position: absolute;

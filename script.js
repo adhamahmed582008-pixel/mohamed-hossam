@@ -154,6 +154,12 @@
     });
   }
 
+  /* ---------- portrait: the plain photo fades away after half a minute ---------- */
+  var settling = document.getElementById('portrait');
+  if (settling) {
+    window.setTimeout(function () { settling.classList.add('is-settled'); }, 30000);
+  }
+
   /* ---------- sections arrive as they are reached ---------- */
   var items = Array.prototype.slice.call(document.querySelectorAll('.rv'));
   if (items.length && !reduce && 'IntersectionObserver' in window) {
